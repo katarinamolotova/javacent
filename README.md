@@ -43,6 +43,7 @@ CentrifugoConfigurations configurations = CentrifugoConfigurations
 
 ```java
 import org.opensolutionlab.httpclients.clients.CentrifugoClient;
+import org.opensolutionlab.httpclients.configurations.CentrifugoConfigurations;
 
 public class DemoApplication {
 
@@ -77,14 +78,11 @@ For example:
 ```java
 import java.util.Collections;
 import org.opensolutionlab.httpclients.clients.CentrifugoClient;
+import org.opensolutionlab.httpclients.configurations.CentrifugoConfigurations;
 
-public class DemoApplication {
-
-    public static void main(String[] args) {
-        CentrifugoClient client = new CentrifugoClient();
-        client.rpc("ping", Collections.emptyMap());
-    }
-}
+CentrifugoClient client = new CentrifugoClient(
+        CentrifugoConfigurations.builder().apiKey("centrifugo").build());
+client.rpc("ping", Collections.emptyMap());
 ```
 
 ## Handling errors
@@ -105,11 +103,13 @@ For example, one publish command can fail while another one can succeed. For exa
 
 ```java
 import org.opensolutionlab.httpclients.clients.CentrifugoClient;
+import org.opensolutionlab.httpclients.configurations.CentrifugoConfigurations;
 
 public class DemoApplication {
 
     public static void main(String[] args) {
-        CentrifugoClient client = new CentrifugoClient();
+        CentrifugoClient client = new CentrifugoClient(
+                CentrifugoConfigurations.builder().apiKey("centrifugo").build());
         
         client.broadcast(Arrays.asList("1", "2"), "Hello!");
         /*
