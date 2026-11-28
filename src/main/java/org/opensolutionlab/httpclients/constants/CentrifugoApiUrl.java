@@ -50,4 +50,10 @@ public class CentrifugoApiUrl {
     public final static String USER_TOPIC_UPDATE = "/user_topic_update";
     public final static String BATCH = "/batch";
     public final static String RPC = "/rpc";
+    public final static String MAP_PUBLISH = "/map_publish";
+    public final static String MAP_REMOVE = "/map_remove";
+    public final static String MAP_READ_STATE = "/map_read_state";
+    public final static String MAP_READ_STREAM = "/map_read_stream";
+    public final static String MAP_STATS = "/map_stats";
+    public final static String MAP_CLEAR = "/map_clear";
 }
