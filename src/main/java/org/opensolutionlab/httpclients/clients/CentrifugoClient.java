@@ -30,6 +30,7 @@ import org.opensolutionlab.httpclients.clients.interfaces.HistoryCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PresenceCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PublicationCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PushNotificationCommand;
+import org.opensolutionlab.httpclients.clients.interfaces.RpcCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.StatisticsCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.TokenCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.UserBlockCommand;
@@ -41,8 +42,8 @@ import org.opensolutionlab.httpclients.exceptions.CentrifugoDecodeException;
 import org.opensolutionlab.httpclients.exceptions.CentrifugoNetworkException;
 import org.opensolutionlab.httpclients.handlers.CentrifugoHttpClientResponseHandler;
 import org.opensolutionlab.httpclients.models.requests.EmptyRequest;
-import org.opensolutionlab.httpclients.models.requests.RequestModel;
 import org.opensolutionlab.httpclients.models.requests.batch.BatchRequest;
+import org.opensolutionlab.httpclients.models.requests.batch.RPCRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.DisconnectRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.RefreshRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.SubscribeRequest;
@@ -89,9 +90,11 @@ import org.opensolutionlab.httpclients.models.responses.InfoResponse;
 import org.opensolutionlab.httpclients.models.responses.PresenceResponse;
 import org.opensolutionlab.httpclients.models.responses.PresenceStatsResponse;
 import org.opensolutionlab.httpclients.models.responses.PublishResponse;
+import org.opensolutionlab.httpclients.models.responses.RPCResponse;
 import org.opensolutionlab.httpclients.models.responses.ResponseModel;
 import org.opensolutionlab.httpclients.models.responses.SendPushNotificationResponse;
 import org.opensolutionlab.httpclients.models.responses.UserTopicListResponse;
+import org.opensolutionlab.httpclients.models.responses.results.batch.RPCResult;
 import org.opensolutionlab.httpclients.models.responses.results.history.HistoryResult;
 import org.opensolutionlab.httpclients.models.responses.results.presence.PresenceResult;
 import org.opensolutionlab.httpclients.models.responses.results.presence.PresenceStatsResult;
@@ -113,7 +116,8 @@ import java.util.List;
 
 public class CentrifugoClient
         implements BatchNotificationCommand, ConnectionManagementCommand, HistoryCommand, PushNotificationCommand,
-        PresenceCommand, PublicationCommand, TokenCommand, StatisticsCommand, UserBlockCommand, UserStatusCommand
+        PresenceCommand, PublicationCommand, TokenCommand, StatisticsCommand, UserBlockCommand, UserStatusCommand,
+        RpcCommand
 {
     private final ObjectMapper mapper;
     private final CentrifugoConfigurations configuration;
@@ -615,7 +619,25 @@ public class CentrifugoClient
         return (BatchResponse) sendToCentrifugo(httpPost, BatchResponse.class);
     }
 
-    private HttpPost getHttpPost(final RequestModel request, final String url) {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RPCResult rpc(final RPCRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.RPC);
+        final RPCResponse response = (RPCResponse) sendToCentrifugo(httpPost, RPCResponse.class);
+        return response.getResult();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RPCResult rpc(final String method, final Object params) {
+        return rpc(RPCRequest.builder().method(method).params(params).build());
+    }
+
+    private HttpPost getHttpPost(final Object request, final String url) {
         final HttpPost httpPost = new HttpPost(configuration.getFullUrl(url));
 
         try {

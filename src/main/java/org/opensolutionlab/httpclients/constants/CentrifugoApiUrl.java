@@ -49,4 +49,5 @@ public class CentrifugoApiUrl {
     public final static String USER_TOPIC_LIST = "/user_topic_list";
     public final static String USER_TOPIC_UPDATE = "/user_topic_update";
     public final static String BATCH = "/batch";
+    public final static String RPC = "/rpc";
 }

@@ -179,6 +179,15 @@ public class CentrifugoClientTest {
     }
 
     @Test
+    public void rpcUnknownMethodTest() {
+        final CentrifugoApiResponseException ex = Assertions.assertThrows(
+                CentrifugoApiResponseException.class,
+                () -> client.rpc("ping", Collections.emptyMap())
+        );
+        Assertions.assertEquals(104, ex.getResponseCode());
+    }
+
+    @Test
     public void publishFailTest() {
         Assertions.assertThrows(
                 CentrifugoApiResponseException.class,
