@@ -73,6 +73,20 @@ public class PublishRequest<T> implements RequestModel {
     @JsonProperty("delta")
     private Boolean delta;
 
+    /**
+     * Optional version of publication. <br>
+     * Available since Centrifugo v6.0.0. Not allowed when delta is enabled.
+     */
+    @JsonProperty("version")
+    private Long version;
+
+    /**
+     * Optional version epoch of publication. <br>
+     * Available since Centrifugo v6.0.0. Requires version to be set.
+     */
+    @JsonProperty("version_epoch")
+    private String versionEpoch;
+
     public PublishRequest(
             String channel,
             T data,
@@ -124,12 +138,14 @@ public class PublishRequest<T> implements RequestModel {
                Objects.equals(this.skipHistory, publishRequest.skipHistory) &&
                Objects.equals(this.tags, publishRequest.tags) &&
                Objects.equals(this.idempotencyKey, publishRequest.idempotencyKey) &&
-               Objects.equals(this.delta, publishRequest.delta);
+               Objects.equals(this.delta, publishRequest.delta) &&
+               Objects.equals(this.version, publishRequest.version) &&
+               Objects.equals(this.versionEpoch, publishRequest.versionEpoch);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(channel, data, b64data, skipHistory, tags, idempotencyKey, delta);
+        return Objects.hash(channel, data, b64data, skipHistory, tags, idempotencyKey, delta, version, versionEpoch);
     }
 
     @Override
@@ -144,6 +160,8 @@ public class PublishRequest<T> implements RequestModel {
         sb.append("    tags: ").append(toIndentedString(tags)).append("\n");
         sb.append("    idempotencyKey: ").append(toIndentedString(idempotencyKey)).append("\n");
         sb.append("    delta: ").append(toIndentedString(delta)).append("\n");
+        sb.append("    version: ").append(toIndentedString(version)).append("\n");
+        sb.append("    versionEpoch: ").append(toIndentedString(versionEpoch)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -183,6 +201,14 @@ public class PublishRequest<T> implements RequestModel {
         return this.delta;
     }
 
+    public Long getVersion() {
+        return this.version;
+    }
+
+    public String getVersionEpoch() {
+        return this.versionEpoch;
+    }
+
     @JsonProperty("channel")
     public void setChannel(String channel) {
         this.channel = channel;
@@ -218,6 +244,16 @@ public class PublishRequest<T> implements RequestModel {
         this.delta = delta;
     }
 
+    @JsonProperty("version")
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    @JsonProperty("version_epoch")
+    public void setVersionEpoch(String versionEpoch) {
+        this.versionEpoch = versionEpoch;
+    }
+
     public static class PublishRequestBuilder<T> {
         private String channel;
         private T data;
@@ -226,6 +262,8 @@ public class PublishRequest<T> implements RequestModel {
         private Map<String, String> tags;
         private String idempotencyKey;
         private Boolean delta;
+        private Long version;
+        private String versionEpoch;
 
         PublishRequestBuilder() {
         }
@@ -272,8 +310,20 @@ public class PublishRequest<T> implements RequestModel {
             return this;
         }
 
+        @JsonProperty("version")
+        public PublishRequestBuilder<T> version(Long version) {
+            this.version = version;
+            return this;
+        }
+
+        @JsonProperty("version_epoch")
+        public PublishRequestBuilder<T> versionEpoch(String versionEpoch) {
+            this.versionEpoch = versionEpoch;
+            return this;
+        }
+
         public PublishRequest<T> build() {
-            return new PublishRequest<T>(
+            PublishRequest<T> request = new PublishRequest<T>(
                     this.channel,
                     this.data,
                     this.b64data,
@@ -282,6 +332,9 @@ public class PublishRequest<T> implements RequestModel {
                     this.idempotencyKey,
                     this.delta
             );
+            request.setVersion(this.version);
+            request.setVersionEpoch(this.versionEpoch);
+            return request;
         }
 
         public String toString() {
@@ -299,6 +352,10 @@ public class PublishRequest<T> implements RequestModel {
                    this.idempotencyKey +
                    ", delta=" +
                    this.delta +
+                   ", version=" +
+                   this.version +
+                   ", versionEpoch=" +
+                   this.versionEpoch +
                    ")";
         }
     }

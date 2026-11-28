@@ -8,9 +8,13 @@ import org.opensolutionlab.httpclients.models.requests.connection_management.Dis
 import org.opensolutionlab.httpclients.models.requests.connection_management.RefreshRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.SubscribeRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.UnsubscribeRequest;
+import org.opensolutionlab.httpclients.models.requests.publication.BroadcastRequest;
+import org.opensolutionlab.httpclients.models.requests.publication.PublishRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ConnectionsRequest;
+import org.opensolutionlab.httpclients.models.responses.results.stats.connections.ConnectionInfo;
 
 import java.util.Arrays;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -63,5 +67,40 @@ class ModelSerializationTest {
         assertEquals("or", disconnect.at("/label_filter/op").asText());
         assertEquals("or", refresh.at("/label_filter/op").asText());
         assertEquals("or", connections.at("/label_filter/op").asText());
+    }
+
+    @Test
+    void publicationVersionAndConnectionInfoSerialize() throws Exception {
+        final PublishRequest<Object> request = PublishRequest.builder()
+                .channel("c")
+                .data(Collections.singletonMap("v", 1))
+                .version(7L)
+                .versionEpoch("e1")
+                .build();
+
+        final JsonNode json = mapper.readTree(mapper.writeValueAsString(request));
+        assertEquals(7L, json.get("version").asLong());
+        assertEquals("e1", json.get("version_epoch").asText());
+
+        final BroadcastRequest<Object> broadcast = BroadcastRequest.builder()
+                .channels(Collections.singletonList("c"))
+                .data("d")
+                .version(8L)
+                .versionEpoch("e2")
+                .build();
+        final JsonNode broadcastJson = mapper.readTree(mapper.writeValueAsString(broadcast));
+        assertEquals(8L, broadcastJson.get("version").asLong());
+        assertEquals("e2", broadcastJson.get("version_epoch").asText());
+
+        final ConnectionInfo info = new ConnectionInfo();
+        info.setAppName("app");
+        info.setConnectedAtMs(Long.MAX_VALUE);
+        info.setPingPongLatencyMs(15L);
+        info.setLabels(Collections.singletonMap("tier", "gold"));
+
+        final JsonNode infoJson = mapper.readTree(mapper.writeValueAsString(info));
+        assertEquals(Long.MAX_VALUE, infoJson.get("connected_at_ms").asLong());
+        assertEquals(15L, infoJson.get("ping_pong_latency_ms").asLong());
+        assertEquals("gold", infoJson.get("labels").get("tier").asText());
     }
 }
