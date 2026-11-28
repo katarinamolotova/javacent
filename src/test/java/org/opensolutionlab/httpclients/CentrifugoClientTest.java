@@ -18,7 +18,6 @@ import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPub
 import org.opensolutionlab.httpclients.models.responses.BatchResponse;
 import org.opensolutionlab.httpclients.models.responses.results.history.HistoryResult;
 import org.opensolutionlab.httpclients.models.responses.results.history.Publication;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -64,16 +63,6 @@ public class CentrifugoClientTest {
                 .build();
         client = new CentrifugoClient(configurations);
     }
-
-   @BeforeAll
-   public static void startContainer() {
-       container.start();
-   }
-
-   @AfterAll
-   public static void stopContainer() {
-       container.stop();
-   }
 
     @Test
     public void publishSuccessTest() {
@@ -241,6 +230,10 @@ public class CentrifugoClientTest {
         Assertions.assertTrue(numKeys == null || numKeys == 0);
 
         client.mapClear(MapClearRequest.builder().channel(channel).build());
+
+        client.mapPublish(channel, "k2", Collections.singletonMap("v", 2));
+        Assertions.assertEquals(1, client.mapStats(channel).getNumKeys().intValue());
+        client.mapClear(channel);
     }
 
     @Test

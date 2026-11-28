@@ -44,6 +44,7 @@ import org.opensolutionlab.httpclients.exceptions.CentrifugoDecodeException;
 import org.opensolutionlab.httpclients.exceptions.CentrifugoNetworkException;
 import org.opensolutionlab.httpclients.handlers.CentrifugoHttpClientResponseHandler;
 import org.opensolutionlab.httpclients.models.requests.EmptyRequest;
+import org.opensolutionlab.httpclients.models.requests.RequestModel;
 import org.opensolutionlab.httpclients.models.requests.batch.BatchRequest;
 import org.opensolutionlab.httpclients.models.requests.batch.RPCRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.DisconnectRequest;
@@ -757,7 +758,7 @@ public class CentrifugoClient
         sendToCentrifugo(httpPost, EmptyResponse.class);
     }
 
-    private HttpPost getHttpPost(final Object request, final String url) {
+    private HttpPost getHttpPost(final RequestModel request, final String url) {
         final HttpPost httpPost = new HttpPost(configuration.getFullUrl(url));
 
         try {

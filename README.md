@@ -65,6 +65,8 @@ Version `2.1.0` of the library targets Centrifugo v6. On top of the methods avai
 in previous versions, the client exposes the following Centrifugo v6 API methods:
 
 * `rpc` - call an arbitrary server-side method: `client.rpc("ping", Collections.emptyMap())`
+  (note that server-side `rpc` requires an RPC proxy configured in Centrifugo; without one the
+  server returns error `104`)
 * `mapPublish` - publish an entry into a map channel
 * `mapRemove` - remove an entry from a map channel
 * `mapReadState` - read the current state of a map channel
@@ -102,6 +104,9 @@ handling `CentrifugoApiResponseException` is still required, but not enough – 
 For example, one publish command can fail while another one can succeed. For example:
 
 ```java
+import java.util.Arrays;
+import java.util.Collections;
+
 import org.opensolutionlab.httpclients.clients.CentrifugoClient;
 import org.opensolutionlab.httpclients.configurations.CentrifugoConfigurations;
 
@@ -138,7 +143,7 @@ I.e. `javacent` library does not raise exceptions for individual errors in Broad
 only for top-level response error, for example, sending empty list of channels in broadcast:
 
 ```
-client.broadcast(Arrays.emptyList(), "");
+client.broadcast(Collections.emptyList(), "");
 
 org.opensolutionlab.httpclients.exceptions.CentrifugoApiResponseException: Server API response error #107: bad request
     ...
