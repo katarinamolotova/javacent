@@ -17,6 +17,7 @@
 package org.opensolutionlab.httpclients.models.requests.connection_management;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.opensolutionlab.httpclients.models.requests.FilterNode;
 import org.opensolutionlab.httpclients.models.requests.RequestModel;
 
 import java.util.List;
@@ -57,6 +58,18 @@ public class DisconnectRequest implements RequestModel {
     @JsonProperty("session")
     private String session;
 
+    /**
+     * Filter by all users (across all clients) instead of the specified user
+     */
+    @JsonProperty("all_users")
+    private Boolean allUsers;
+
+    /**
+     * Filter by connection labels
+     */
+    @JsonProperty("label_filter")
+    private FilterNode labelFilter;
+
     public DisconnectRequest(
             String user,
             Disconnect disconnect,
@@ -91,12 +104,14 @@ public class DisconnectRequest implements RequestModel {
                Objects.equals(this.disconnect, disconnectRequest.disconnect) &&
                Objects.equals(this.client, disconnectRequest.client) &&
                Objects.equals(this.whitelist, disconnectRequest.whitelist) &&
-               Objects.equals(this.session, disconnectRequest.session);
+               Objects.equals(this.session, disconnectRequest.session) &&
+               Objects.equals(this.allUsers, disconnectRequest.allUsers) &&
+               Objects.equals(this.labelFilter, disconnectRequest.labelFilter);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(user, disconnect, client, whitelist, session);
+        return Objects.hash(user, disconnect, client, whitelist, session, allUsers, labelFilter);
     }
 
     @Override
@@ -109,6 +124,8 @@ public class DisconnectRequest implements RequestModel {
         sb.append("    client: ").append(toIndentedString(client)).append("\n");
         sb.append("    whitelist: ").append(toIndentedString(whitelist)).append("\n");
         sb.append("    session: ").append(toIndentedString(session)).append("\n");
+        sb.append("    allUsers: ").append(toIndentedString(allUsers)).append("\n");
+        sb.append("    labelFilter: ").append(toIndentedString(labelFilter)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -140,6 +157,14 @@ public class DisconnectRequest implements RequestModel {
         return this.session;
     }
 
+    public Boolean getAllUsers() {
+        return this.allUsers;
+    }
+
+    public FilterNode getLabelFilter() {
+        return this.labelFilter;
+    }
+
     @JsonProperty("user")
     public void setUser(String user) {
         this.user = user;
@@ -165,12 +190,24 @@ public class DisconnectRequest implements RequestModel {
         this.session = session;
     }
 
+    @JsonProperty("all_users")
+    public void setAllUsers(Boolean allUsers) {
+        this.allUsers = allUsers;
+    }
+
+    @JsonProperty("label_filter")
+    public void setLabelFilter(FilterNode labelFilter) {
+        this.labelFilter = labelFilter;
+    }
+
     public static class DisconnectRequestBuilder {
         private String user;
         private Disconnect disconnect;
         private String client;
         private List<String> whitelist;
         private String session;
+        private Boolean allUsers;
+        private FilterNode labelFilter;
 
         DisconnectRequestBuilder() {
         }
@@ -205,8 +242,24 @@ public class DisconnectRequest implements RequestModel {
             return this;
         }
 
+        @JsonProperty("all_users")
+        public DisconnectRequestBuilder allUsers(Boolean allUsers) {
+            this.allUsers = allUsers;
+            return this;
+        }
+
+        @JsonProperty("label_filter")
+        public DisconnectRequestBuilder labelFilter(FilterNode labelFilter) {
+            this.labelFilter = labelFilter;
+            return this;
+        }
+
         public DisconnectRequest build() {
-            return new DisconnectRequest(this.user, this.disconnect, this.client, this.whitelist, this.session);
+            DisconnectRequest disconnectRequest =
+                    new DisconnectRequest(this.user, this.disconnect, this.client, this.whitelist, this.session);
+            disconnectRequest.setAllUsers(this.allUsers);
+            disconnectRequest.setLabelFilter(this.labelFilter);
+            return disconnectRequest;
         }
 
         public String toString() {
@@ -220,6 +273,10 @@ public class DisconnectRequest implements RequestModel {
                    this.whitelist +
                    ", session=" +
                    this.session +
+                   ", allUsers=" +
+                   this.allUsers +
+                   ", labelFilter=" +
+                   this.labelFilter +
                    ")";
         }
     }

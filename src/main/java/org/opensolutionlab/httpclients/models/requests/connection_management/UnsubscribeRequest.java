@@ -17,6 +17,7 @@
 package org.opensolutionlab.httpclients.models.requests.connection_management;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.opensolutionlab.httpclients.models.requests.FilterNode;
 import org.opensolutionlab.httpclients.models.requests.RequestModel;
 
 import java.util.Objects;
@@ -50,6 +51,18 @@ public class UnsubscribeRequest implements RequestModel {
     @JsonProperty("session")
     private String session;
 
+    /**
+     * Filter by all users (across all clients) instead of the specified user
+     */
+    @JsonProperty("all_users")
+    private Boolean allUsers;
+
+    /**
+     * Filter by connection labels
+     */
+    @JsonProperty("label_filter")
+    private FilterNode labelFilter;
+
     public UnsubscribeRequest(String channel, String user, String client, String session) {
         this.channel = channel;
         this.user = user;
@@ -76,12 +89,14 @@ public class UnsubscribeRequest implements RequestModel {
         return Objects.equals(this.channel, unsubscribeRequest.channel) &&
                Objects.equals(this.user, unsubscribeRequest.user) &&
                Objects.equals(this.client, unsubscribeRequest.client) &&
-               Objects.equals(this.session, unsubscribeRequest.session);
+               Objects.equals(this.session, unsubscribeRequest.session) &&
+               Objects.equals(this.allUsers, unsubscribeRequest.allUsers) &&
+               Objects.equals(this.labelFilter, unsubscribeRequest.labelFilter);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(channel, user, client, session);
+        return Objects.hash(channel, user, client, session, allUsers, labelFilter);
     }
 
     @Override
@@ -93,6 +108,8 @@ public class UnsubscribeRequest implements RequestModel {
         sb.append("    user: ").append(toIndentedString(user)).append("\n");
         sb.append("    client: ").append(toIndentedString(client)).append("\n");
         sb.append("    session: ").append(toIndentedString(session)).append("\n");
+        sb.append("    allUsers: ").append(toIndentedString(allUsers)).append("\n");
+        sb.append("    labelFilter: ").append(toIndentedString(labelFilter)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -125,6 +142,14 @@ public class UnsubscribeRequest implements RequestModel {
         return this.session;
     }
 
+    public Boolean getAllUsers() {
+        return this.allUsers;
+    }
+
+    public FilterNode getLabelFilter() {
+        return this.labelFilter;
+    }
+
     @JsonProperty("channel")
     public void setChannel(String channel) {
         this.channel = channel;
@@ -145,11 +170,23 @@ public class UnsubscribeRequest implements RequestModel {
         this.session = session;
     }
 
+    @JsonProperty("all_users")
+    public void setAllUsers(Boolean allUsers) {
+        this.allUsers = allUsers;
+    }
+
+    @JsonProperty("label_filter")
+    public void setLabelFilter(FilterNode labelFilter) {
+        this.labelFilter = labelFilter;
+    }
+
     public static class UnsubscribeRequestBuilder {
         private String channel;
         private String user;
         private String client;
         private String session;
+        private Boolean allUsers;
+        private FilterNode labelFilter;
 
         UnsubscribeRequestBuilder() {
         }
@@ -178,8 +215,24 @@ public class UnsubscribeRequest implements RequestModel {
             return this;
         }
 
+        @JsonProperty("all_users")
+        public UnsubscribeRequestBuilder allUsers(Boolean allUsers) {
+            this.allUsers = allUsers;
+            return this;
+        }
+
+        @JsonProperty("label_filter")
+        public UnsubscribeRequestBuilder labelFilter(FilterNode labelFilter) {
+            this.labelFilter = labelFilter;
+            return this;
+        }
+
         public UnsubscribeRequest build() {
-            return new UnsubscribeRequest(this.channel, this.user, this.client, this.session);
+            UnsubscribeRequest unsubscribeRequest =
+                    new UnsubscribeRequest(this.channel, this.user, this.client, this.session);
+            unsubscribeRequest.setAllUsers(this.allUsers);
+            unsubscribeRequest.setLabelFilter(this.labelFilter);
+            return unsubscribeRequest;
         }
 
         public String toString() {
@@ -191,6 +244,10 @@ public class UnsubscribeRequest implements RequestModel {
                    this.client +
                    ", session=" +
                    this.session +
+                   ", allUsers=" +
+                   this.allUsers +
+                   ", labelFilter=" +
+                   this.labelFilter +
                    ")";
         }
     }
