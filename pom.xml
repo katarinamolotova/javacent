@@ -6,11 +6,11 @@
 
     <groupId>org.opensolutionlab.httpclients</groupId>
     <artifactId>javacent</artifactId>
-    <version>1.0.1</version>
+    <version>2.1.0</version>
     <packaging>jar</packaging>
 
     <name>javacent</name>
-    <description>HTTP API client for Centrifugo v5 messaging server</description>
+    <description>HTTP API client for Centrifugo v6 messaging server</description>
     <url>https://github.com/katarinamolotova/javacent</url>
 
     <licenses>
@@ -175,6 +175,9 @@
                     <includes>
                         <include>**/*Test.*</include>
                     </includes>
+                    <systemPropertyVariables>
+                        <api.version>1.44</api.version>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

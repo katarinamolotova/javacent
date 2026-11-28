@@ -92,6 +92,12 @@ public class Device {
   @JsonProperty("locale")
   private String locale;
 
+  /**
+   * Only included if include_webpush_keys was true
+   */
+  @JsonProperty("webpush_keys")
+  private String webpushKeys;
+
   public Device(
           String id,
           String platform,
@@ -165,6 +171,10 @@ public class Device {
     return this.locale;
   }
 
+  public String getWebpushKeys() {
+    return this.webpushKeys;
+  }
+
   @JsonProperty("id")
   public void setId(String id) {
     this.id = id;
@@ -218,5 +228,10 @@ public class Device {
   @JsonProperty("locale")
   public void setLocale(String locale) {
     this.locale = locale;
+  }
+
+  @JsonProperty("webpush_keys")
+  public void setWebpushKeys(String webpushKeys) {
+    this.webpushKeys = webpushKeys;
   }
 }

@@ -17,6 +17,7 @@
 package org.opensolutionlab.httpclients.models.requests.connection_management;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.opensolutionlab.httpclients.models.requests.FilterNode;
 import org.opensolutionlab.httpclients.models.requests.RequestModel;
 
 import java.util.Objects;
@@ -62,6 +63,18 @@ public class RefreshRequest implements RequestModel {
     @JsonProperty("session")
     private String session;
 
+    /**
+     * Filter by all users (across all clients) instead of the specified user
+     */
+    @JsonProperty("all_users")
+    private Boolean allUsers;
+
+    /**
+     * Filter by connection labels
+     */
+    @JsonProperty("label_filter")
+    private FilterNode labelFilter;
+
     public RefreshRequest(String user, String client, Boolean expired, Integer expireAt, Object info, String session) {
         this.user = user;
         this.client = client;
@@ -97,12 +110,14 @@ public class RefreshRequest implements RequestModel {
                Objects.equals(this.expired, refreshRequest.expired) &&
                Objects.equals(this.expireAt, refreshRequest.expireAt) &&
                Objects.equals(this.info, refreshRequest.info) &&
-               Objects.equals(this.session, refreshRequest.session);
+               Objects.equals(this.session, refreshRequest.session) &&
+               Objects.equals(this.allUsers, refreshRequest.allUsers) &&
+               Objects.equals(this.labelFilter, refreshRequest.labelFilter);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(user, client, expired, expireAt, info, session);
+        return Objects.hash(user, client, expired, expireAt, info, session, allUsers, labelFilter);
     }
 
     @Override
@@ -116,6 +131,8 @@ public class RefreshRequest implements RequestModel {
         sb.append("    expireAt: ").append(toIndentedString(expireAt)).append("\n");
         sb.append("    info: ").append(toIndentedString(info)).append("\n");
         sb.append("    session: ").append(toIndentedString(session)).append("\n");
+        sb.append("    allUsers: ").append(toIndentedString(allUsers)).append("\n");
+        sb.append("    labelFilter: ").append(toIndentedString(labelFilter)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -151,6 +168,14 @@ public class RefreshRequest implements RequestModel {
         return this.session;
     }
 
+    public Boolean getAllUsers() {
+        return this.allUsers;
+    }
+
+    public FilterNode getLabelFilter() {
+        return this.labelFilter;
+    }
+
     @JsonProperty("user")
     public void setUser(String user) {
         this.user = user;
@@ -181,6 +206,16 @@ public class RefreshRequest implements RequestModel {
         this.session = session;
     }
 
+    @JsonProperty("all_users")
+    public void setAllUsers(Boolean allUsers) {
+        this.allUsers = allUsers;
+    }
+
+    @JsonProperty("label_filter")
+    public void setLabelFilter(FilterNode labelFilter) {
+        this.labelFilter = labelFilter;
+    }
+
     public static class RefreshRequestBuilder {
         private String user;
         private String client;
@@ -188,6 +223,8 @@ public class RefreshRequest implements RequestModel {
         private Integer expireAt;
         private Object info;
         private String session;
+        private Boolean allUsers;
+        private FilterNode labelFilter;
 
         RefreshRequestBuilder() {
         }
@@ -228,8 +265,24 @@ public class RefreshRequest implements RequestModel {
             return this;
         }
 
+        @JsonProperty("all_users")
+        public RefreshRequestBuilder allUsers(Boolean allUsers) {
+            this.allUsers = allUsers;
+            return this;
+        }
+
+        @JsonProperty("label_filter")
+        public RefreshRequestBuilder labelFilter(FilterNode labelFilter) {
+            this.labelFilter = labelFilter;
+            return this;
+        }
+
         public RefreshRequest build() {
-            return new RefreshRequest(this.user, this.client, this.expired, this.expireAt, this.info, this.session);
+            RefreshRequest refreshRequest =
+                    new RefreshRequest(this.user, this.client, this.expired, this.expireAt, this.info, this.session);
+            refreshRequest.setAllUsers(this.allUsers);
+            refreshRequest.setLabelFilter(this.labelFilter);
+            return refreshRequest;
         }
 
         public String toString() {
@@ -245,6 +298,10 @@ public class RefreshRequest implements RequestModel {
                    this.info +
                    ", session=" +
                    this.session +
+                   ", allUsers=" +
+                   this.allUsers +
+                   ", labelFilter=" +
+                   this.labelFilter +
                    ")";
         }
     }

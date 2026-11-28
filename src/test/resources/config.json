@@ -1,11 +1,33 @@
 {
-    "api_key": "centrifugo",
-    "admin_password": "password",
-    "admin_secret": "secret",
-    "admin": true,
-    "force_recovery": true,
-    "history_size": 10,
-    "history_ttl": "1h",
-    "allow_subscribe_for_client": true,
-    "presence": true
+  "http_server": { "port": 8000 },
+  "http_api": { "key": "centrifugo" },
+  "admin": { "enabled": true, "password": "password", "secret": "secret" },
+  "rpc": { "ping": { "enabled": true } },
+  "shared_poll": { "hmac_secret_key": "test-secret" },
+  "channel": {
+    "proxy": {
+      "shared_poll_refresh": { "endpoint": "http://127.0.0.1:1/refresh", "timeout": "1s" }
+    },
+    "without_namespace": {
+      "history_size": 10,
+      "history_ttl": "1h",
+      "force_recovery": true,
+      "presence": true,
+      "allow_subscribe_for_client": true
+    },
+    "namespaces": [
+      {
+        "name": "map",
+        "subscription_type": "map",
+        "map": { "mode": "recoverable", "key_ttl": "1h" },
+        "allow_subscribe_for_client": true
+      },
+      {
+        "name": "poll",
+        "subscription_type": "shared_poll",
+        "shared_poll": { "refresh_interval": "1s", "mode": "versioned", "publish_enabled": true },
+        "allow_subscribe_for_client": true
+      }
+    ]
   }
+}

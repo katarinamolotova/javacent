@@ -46,6 +46,12 @@ public class DeviceTopicUpdateRequest implements RequestModel {
     @JsonProperty("topics")
     private List<String> topics;
 
+    /**
+     * User filter for devices
+     */
+    @JsonProperty("user")
+    private String user;
+
     public DeviceTopicUpdateRequest(String deviceId, String op, List<String> topics) {
         this.deviceId = deviceId;
         this.op = op;
@@ -80,12 +86,13 @@ public class DeviceTopicUpdateRequest implements RequestModel {
         DeviceTopicUpdateRequest deviceTopicUpdateRequest = (DeviceTopicUpdateRequest) o;
         return Objects.equals(this.deviceId, deviceTopicUpdateRequest.deviceId) &&
                Objects.equals(this.op, deviceTopicUpdateRequest.op) &&
-               Objects.equals(this.topics, deviceTopicUpdateRequest.topics);
+               Objects.equals(this.topics, deviceTopicUpdateRequest.topics) &&
+               Objects.equals(this.user, deviceTopicUpdateRequest.user);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(deviceId, op, topics);
+        return Objects.hash(deviceId, op, topics, user);
     }
 
     @Override
@@ -96,6 +103,7 @@ public class DeviceTopicUpdateRequest implements RequestModel {
         sb.append("    deviceId: ").append(toIndentedString(deviceId)).append("\n");
         sb.append("    op: ").append(toIndentedString(op)).append("\n");
         sb.append("    topics: ").append(toIndentedString(topics)).append("\n");
+        sb.append("    user: ").append(toIndentedString(user)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -119,6 +127,10 @@ public class DeviceTopicUpdateRequest implements RequestModel {
         return this.topics;
     }
 
+    public String getUser() {
+        return this.user;
+    }
+
     @JsonProperty("device_id")
     public void setDeviceId(String deviceId) {
         this.deviceId = deviceId;
@@ -134,10 +146,16 @@ public class DeviceTopicUpdateRequest implements RequestModel {
         this.topics = topics;
     }
 
+    @JsonProperty("user")
+    public void setUser(String user) {
+        this.user = user;
+    }
+
     public static class DeviceTopicUpdateRequestBuilder {
         private String deviceId;
         private String op;
         private List<String> topics;
+        private String user;
 
         DeviceTopicUpdateRequestBuilder() {
         }
@@ -160,8 +178,16 @@ public class DeviceTopicUpdateRequest implements RequestModel {
             return this;
         }
 
+        @JsonProperty("user")
+        public DeviceTopicUpdateRequestBuilder user(String user) {
+            this.user = user;
+            return this;
+        }
+
         public DeviceTopicUpdateRequest build() {
-            return new DeviceTopicUpdateRequest(this.deviceId, this.op, this.topics);
+            DeviceTopicUpdateRequest request = new DeviceTopicUpdateRequest(this.deviceId, this.op, this.topics);
+            request.setUser(this.user);
+            return request;
         }
 
         public String toString() {
@@ -171,6 +197,8 @@ public class DeviceTopicUpdateRequest implements RequestModel {
                    this.op +
                    ", topics=" +
                    this.topics +
+                   ", user=" +
+                   this.user +
                    ")";
         }
     }

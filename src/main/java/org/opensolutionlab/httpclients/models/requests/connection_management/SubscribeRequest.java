@@ -17,6 +17,7 @@
 package org.opensolutionlab.httpclients.models.requests.connection_management;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.opensolutionlab.httpclients.models.requests.FilterNode;
 import org.opensolutionlab.httpclients.models.requests.RequestModel;
 import org.opensolutionlab.httpclients.models.requests.history.StreamPosition;
 
@@ -88,10 +89,22 @@ public class SubscribeRequest implements RequestModel {
     private SubscribeOptionOverride override;
 
     /**
-     * 
+     *
      */
     @JsonProperty("session")
     private String session;
+
+    /**
+     * Filter by all users (across all clients) instead of the specified user
+     */
+    @JsonProperty("all_users")
+    private Boolean allUsers;
+
+    /**
+     * Filter by connection labels
+     */
+    @JsonProperty("label_filter")
+    private FilterNode labelFilter;
 
     public SubscribeRequest(
             String channel,
@@ -145,7 +158,9 @@ public class SubscribeRequest implements RequestModel {
                Objects.equals(this.b64data, subscribeRequest.b64data) &&
                Objects.equals(this.recoverSince, subscribeRequest.recoverSince) &&
                Objects.equals(this.override, subscribeRequest.override) &&
-               Objects.equals(this.session, subscribeRequest.session);
+               Objects.equals(this.session, subscribeRequest.session) &&
+               Objects.equals(this.allUsers, subscribeRequest.allUsers) &&
+               Objects.equals(this.labelFilter, subscribeRequest.labelFilter);
     }
 
     @Override
@@ -161,7 +176,9 @@ public class SubscribeRequest implements RequestModel {
                 b64data,
                 recoverSince,
                 override,
-                session
+                session,
+                allUsers,
+                labelFilter
         );
     }
 
@@ -181,6 +198,8 @@ public class SubscribeRequest implements RequestModel {
         sb.append("    recoverSince: ").append(toIndentedString(recoverSince)).append("\n");
         sb.append("    override: ").append(toIndentedString(override)).append("\n");
         sb.append("    session: ").append(toIndentedString(session)).append("\n");
+        sb.append("    allUsers: ").append(toIndentedString(allUsers)).append("\n");
+        sb.append("    labelFilter: ").append(toIndentedString(labelFilter)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -234,6 +253,14 @@ public class SubscribeRequest implements RequestModel {
 
     public String getSession() {
         return this.session;
+    }
+
+    public Boolean getAllUsers() {
+        return this.allUsers;
+    }
+
+    public FilterNode getLabelFilter() {
+        return this.labelFilter;
     }
 
     @JsonProperty("channel")
@@ -291,6 +318,16 @@ public class SubscribeRequest implements RequestModel {
         this.session = session;
     }
 
+    @JsonProperty("all_users")
+    public void setAllUsers(Boolean allUsers) {
+        this.allUsers = allUsers;
+    }
+
+    @JsonProperty("label_filter")
+    public void setLabelFilter(FilterNode labelFilter) {
+        this.labelFilter = labelFilter;
+    }
+
     public static class SubscribeRequestBuilder {
         private String channel;
         private String user;
@@ -303,6 +340,8 @@ public class SubscribeRequest implements RequestModel {
         private StreamPosition recoverSince;
         private SubscribeOptionOverride override;
         private String session;
+        private Boolean allUsers;
+        private FilterNode labelFilter;
 
         SubscribeRequestBuilder() {
         }
@@ -373,8 +412,20 @@ public class SubscribeRequest implements RequestModel {
             return this;
         }
 
+        @JsonProperty("all_users")
+        public SubscribeRequestBuilder allUsers(Boolean allUsers) {
+            this.allUsers = allUsers;
+            return this;
+        }
+
+        @JsonProperty("label_filter")
+        public SubscribeRequestBuilder labelFilter(FilterNode labelFilter) {
+            this.labelFilter = labelFilter;
+            return this;
+        }
+
         public SubscribeRequest build() {
-            return new SubscribeRequest(
+            SubscribeRequest subscribeRequest = new SubscribeRequest(
                     this.channel,
                     this.user,
                     this.expireAt,
@@ -387,6 +438,9 @@ public class SubscribeRequest implements RequestModel {
                     this.override,
                     this.session
             );
+            subscribeRequest.setAllUsers(this.allUsers);
+            subscribeRequest.setLabelFilter(this.labelFilter);
+            return subscribeRequest;
         }
 
         public String toString() {
@@ -412,6 +466,10 @@ public class SubscribeRequest implements RequestModel {
                    this.override +
                    ", session=" +
                    this.session +
+                   ", allUsers=" +
+                   this.allUsers +
+                   ", labelFilter=" +
+                   this.labelFilter +
                    ")";
         }
     }

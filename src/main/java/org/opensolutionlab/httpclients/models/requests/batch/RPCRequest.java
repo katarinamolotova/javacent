@@ -17,13 +17,14 @@
 package org.opensolutionlab.httpclients.models.requests.batch;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.opensolutionlab.httpclients.models.requests.RequestModel;
 
 import java.util.Objects;
 
 /**
  * RPC Request
  */
-public class RPCRequest {
+public class RPCRequest implements RequestModel {
 
     /**
      * An RPC method string

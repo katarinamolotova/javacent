@@ -26,6 +26,11 @@ import org.opensolutionlab.httpclients.models.responses.results.push_notificatio
 import org.opensolutionlab.httpclients.models.responses.results.push_notification.user_topic_list.UserTopicListResult;
 import org.opensolutionlab.httpclients.models.responses.results.stats.connections.ConnectionsResult;
 import org.opensolutionlab.httpclients.models.responses.results.history.HistoryResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapPublishResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStateResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStreamResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapRemoveResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapStatsResult;
 import org.opensolutionlab.httpclients.models.responses.results.presence.PresenceResult;
 import org.opensolutionlab.httpclients.models.responses.results.presence.PresenceStatsResult;
 import org.opensolutionlab.httpclients.models.responses.results.publication.BroadcastResult;
@@ -249,6 +254,48 @@ public class Reply {
   @JsonProperty("cancel_push")
   private EmptyResult cancelPush;
 
+  /**
+   * Map publish result
+   */
+  @JsonProperty("map_publish")
+  private MapPublishResult mapPublish;
+
+  /**
+   * Map remove result
+   */
+  @JsonProperty("map_remove")
+  private MapRemoveResult mapRemove;
+
+  /**
+   * Map read state result
+   */
+  @JsonProperty("map_read_state")
+  private MapReadStateResult mapReadState;
+
+  /**
+   * Map read stream result
+   */
+  @JsonProperty("map_read_stream")
+  private MapReadStreamResult mapReadStream;
+
+  /**
+   * Map stats result
+   */
+  @JsonProperty("map_stats")
+  private MapStatsResult mapStats;
+
+  /**
+   * Map clear result
+   */
+  @JsonProperty("map_clear")
+  private EmptyResult mapClear;
+
+  /**
+   * Shared poll publish result
+   */
+  @JsonProperty("shared_poll_publish")
+  private EmptyResult sharedPollPublish;
+
   public Reply(
           Long id,
           Error error,
@@ -466,6 +513,34 @@ public class Reply {
     return this.cancelPush;
   }
 
+  public MapPublishResult getMapPublish() {
+    return this.mapPublish;
+  }
+
+  public MapRemoveResult getMapRemove() {
+    return this.mapRemove;
+  }
+
+  public MapReadStateResult getMapReadState() {
+    return this.mapReadState;
+  }
+
+  public MapReadStreamResult getMapReadStream() {
+    return this.mapReadStream;
+  }
+
+  public MapStatsResult getMapStats() {
+    return this.mapStats;
+  }
+
+  public EmptyResult getMapClear() {
+    return this.mapClear;
+  }
+
+  public EmptyResult getSharedPollPublish() {
+    return this.sharedPollPublish;
+  }
+
   @JsonProperty("id")
   public void setId(Long id) {
     this.id = id;
@@ -639,5 +714,40 @@ public class Reply {
   @JsonProperty("cancel_push")
   public void setCancelPush(EmptyResult cancelPush) {
     this.cancelPush = cancelPush;
+  }
+
+  @JsonProperty("map_publish")
+  public void setMapPublish(MapPublishResult mapPublish) {
+    this.mapPublish = mapPublish;
+  }
+
+  @JsonProperty("map_remove")
+  public void setMapRemove(MapRemoveResult mapRemove) {
+    this.mapRemove = mapRemove;
+  }
+
+  @JsonProperty("map_read_state")
+  public void setMapReadState(MapReadStateResult mapReadState) {
+    this.mapReadState = mapReadState;
+  }
+
+  @JsonProperty("map_read_stream")
+  public void setMapReadStream(MapReadStreamResult mapReadStream) {
+    this.mapReadStream = mapReadStream;
+  }
+
+  @JsonProperty("map_stats")
+  public void setMapStats(MapStatsResult mapStats) {
+    this.mapStats = mapStats;
+  }
+
+  @JsonProperty("map_clear")
+  public void setMapClear(EmptyResult mapClear) {
+    this.mapClear = mapClear;
+  }
+
+  @JsonProperty("shared_poll_publish")
+  public void setSharedPollPublish(EmptyResult sharedPollPublish) {
+    this.sharedPollPublish = sharedPollPublish;
   }
 }

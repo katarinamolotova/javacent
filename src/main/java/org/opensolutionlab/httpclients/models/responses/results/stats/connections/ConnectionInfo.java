@@ -18,6 +18,8 @@ package org.opensolutionlab.httpclients.models.responses.results.stats.connectio
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.Map;
+
 /**
  * Connection info
  */
@@ -58,6 +60,24 @@ public class ConnectionInfo {
    */
   @JsonProperty("state")
   private ConnectionState state;
+
+  /**
+   * Connection establishment time in milliseconds since epoch
+   */
+  @JsonProperty("connected_at_ms")
+  private Long connectedAtMs;
+
+  /**
+   * Ping-pong latency in milliseconds
+   */
+  @JsonProperty("ping_pong_latency_ms")
+  private Long pingPongLatencyMs;
+
+  /**
+   * Connection labels
+   */
+  @JsonProperty("labels")
+  private Map<String, String> labels;
 
   public ConnectionInfo(
           String appName,
@@ -102,6 +122,18 @@ public class ConnectionInfo {
     return this.state;
   }
 
+  public Long getConnectedAtMs() {
+    return this.connectedAtMs;
+  }
+
+  public Long getPingPongLatencyMs() {
+    return this.pingPongLatencyMs;
+  }
+
+  public Map<String, String> getLabels() {
+    return this.labels;
+  }
+
   @JsonProperty("app_name")
   public void setAppName(String appName) {
     this.appName = appName;
@@ -130,5 +162,20 @@ public class ConnectionInfo {
   @JsonProperty("state")
   public void setState(ConnectionState state) {
     this.state = state;
+  }
+
+  @JsonProperty("connected_at_ms")
+  public void setConnectedAtMs(Long connectedAtMs) {
+    this.connectedAtMs = connectedAtMs;
+  }
+
+  @JsonProperty("ping_pong_latency_ms")
+  public void setPingPongLatencyMs(Long pingPongLatencyMs) {
+    this.pingPongLatencyMs = pingPongLatencyMs;
+  }
+
+  @JsonProperty("labels")
+  public void setLabels(Map<String, String> labels) {
+    this.labels = labels;
   }
 }

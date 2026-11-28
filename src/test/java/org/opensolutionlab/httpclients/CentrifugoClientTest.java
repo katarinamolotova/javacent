@@ -8,11 +8,16 @@ import org.opensolutionlab.httpclients.models.requests.EmptyRequest;
 import org.opensolutionlab.httpclients.models.requests.batch.BatchRequest;
 import org.opensolutionlab.httpclients.models.requests.batch.Command;
 import org.opensolutionlab.httpclients.models.requests.history.HistoryRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapClearRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapPublishRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapReadStateRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapReadStreamRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapRemoveRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.PublishRequest;
+import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.responses.BatchResponse;
 import org.opensolutionlab.httpclients.models.responses.results.history.HistoryResult;
 import org.opensolutionlab.httpclients.models.responses.results.history.Publication;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -21,6 +26,8 @@ import org.opensolutionlab.httpclients.models.responses.results.presence.Presenc
 import org.opensolutionlab.httpclients.models.responses.results.publication.BroadcastResult;
 import org.opensolutionlab.httpclients.models.responses.results.publication.PublishResult;
 import org.opensolutionlab.httpclients.models.responses.results.stats.channels.ChannelsResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStateResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStreamResult;
 import org.opensolutionlab.httpclients.models.responses.results.stats.info.InfoResult;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -52,19 +59,10 @@ public class CentrifugoClientTest {
         final CentrifugoConfigurations configurations = CentrifugoConfigurations
                 .builder()
                 .apiKey("centrifugo")
+                .apiPort(String.valueOf(container.getMappedPort(PORT)))
                 .build();
         client = new CentrifugoClient(configurations);
     }
-
-   @BeforeAll
-   public static void startContainer() {
-       container.start();
-   }
-
-   @AfterAll
-   public static void stopContainer() {
-       container.stop();
-   }
 
     @Test
     public void publishSuccessTest() {
@@ -178,6 +176,15 @@ public class CentrifugoClientTest {
     }
 
     @Test
+    public void rpcUnknownMethodTest() {
+        final CentrifugoApiResponseException ex = Assertions.assertThrows(
+                CentrifugoApiResponseException.class,
+                () -> client.rpc("ping", Collections.emptyMap())
+        );
+        Assertions.assertEquals(104, ex.getResponseCode());
+    }
+
+    @Test
     public void publishFailTest() {
         Assertions.assertThrows(
                 CentrifugoApiResponseException.class,
@@ -191,5 +198,52 @@ public class CentrifugoClientTest {
                 CentrifugoTransportException.class,
                 () -> client.connections(USER_ID, "")
         );
+    }
+
+    @Test
+    public void mapLifecycleTest() {
+        final String channel = "map:lifecycle-" + System.nanoTime();
+
+        client.mapPublish(MapPublishRequest.builder()
+                .channel(channel)
+                .key("k1")
+                .data(Collections.singletonMap("v", 1))
+                .build());
+
+        Assertions.assertEquals(1, client.mapStats(channel).getNumKeys().intValue());
+
+        final MapReadStateResult state = client.mapReadState(
+                MapReadStateRequest.builder().channel(channel).key("k1").build()
+        );
+        Assertions.assertEquals(1, state.getEntries().size());
+        Assertions.assertEquals("k1", state.getEntries().get(0).getKey());
+
+        final MapReadStreamResult stream = client.mapReadStream(
+                MapReadStreamRequest.builder().channel(channel).build()
+        );
+        Assertions.assertNotNull(stream);
+        Assertions.assertTrue(stream.getOffset() >= 1);
+
+        client.mapRemove(MapRemoveRequest.builder().channel(channel).key("k1").build());
+        // The server omits num_keys when it is zero, so the field may be null here.
+        final Integer numKeys = client.mapStats(channel).getNumKeys();
+        Assertions.assertTrue(numKeys == null || numKeys == 0);
+
+        client.mapClear(MapClearRequest.builder().channel(channel).build());
+
+        client.mapPublish(channel, "k2", Collections.singletonMap("v", 2));
+        Assertions.assertEquals(1, client.mapStats(channel).getNumKeys().intValue());
+        client.mapClear(channel);
+    }
+
+    @Test
+    public void sharedPollPublishSuccessTest() {
+        final String channel = "poll:test-" + System.nanoTime();
+        client.sharedPollPublish(SharedPollPublishRequest.builder()
+                .channel(channel)
+                .key("k1")
+                .data(Collections.singletonMap("v", 1))
+                .version(1L)
+                .build());
     }
 }

@@ -17,6 +17,7 @@
 package org.opensolutionlab.httpclients.clients;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
@@ -26,9 +27,12 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.opensolutionlab.httpclients.clients.interfaces.BatchNotificationCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.ConnectionManagementCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.HistoryCommand;
+import org.opensolutionlab.httpclients.clients.interfaces.MapCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PresenceCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PublicationCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PushNotificationCommand;
+import org.opensolutionlab.httpclients.clients.interfaces.RpcCommand;
+import org.opensolutionlab.httpclients.clients.interfaces.SharedPollCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.StatisticsCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.TokenCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.UserBlockCommand;
@@ -42,12 +46,19 @@ import org.opensolutionlab.httpclients.handlers.CentrifugoHttpClientResponseHand
 import org.opensolutionlab.httpclients.models.requests.EmptyRequest;
 import org.opensolutionlab.httpclients.models.requests.RequestModel;
 import org.opensolutionlab.httpclients.models.requests.batch.BatchRequest;
+import org.opensolutionlab.httpclients.models.requests.batch.RPCRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.DisconnectRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.RefreshRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.SubscribeRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.UnsubscribeRequest;
 import org.opensolutionlab.httpclients.models.requests.history.HistoryRemoveRequest;
 import org.opensolutionlab.httpclients.models.requests.history.HistoryRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapClearRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapPublishRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapReadStateRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapReadStreamRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapRemoveRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapStatsRequest;
 import org.opensolutionlab.httpclients.models.requests.presence.PresenceRequest;
 import org.opensolutionlab.httpclients.models.requests.presence.PresenceStatsRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.BroadcastRequest;
@@ -63,6 +74,7 @@ import org.opensolutionlab.httpclients.models.requests.push_notification.SendPus
 import org.opensolutionlab.httpclients.models.requests.push_notification.UpdatePushStatusRequest;
 import org.opensolutionlab.httpclients.models.requests.push_notification.UserTopicListRequest;
 import org.opensolutionlab.httpclients.models.requests.push_notification.UserTopicUpdateRequest;
+import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ChannelsRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ConnectionsRequest;
 import org.opensolutionlab.httpclients.models.requests.token.InvalidateUserTokensRequest;
@@ -85,13 +97,25 @@ import org.opensolutionlab.httpclients.models.responses.EmptyResponse;
 import org.opensolutionlab.httpclients.models.responses.GetUserStatusResponse;
 import org.opensolutionlab.httpclients.models.responses.HistoryResponse;
 import org.opensolutionlab.httpclients.models.responses.InfoResponse;
+import org.opensolutionlab.httpclients.models.responses.MapPublishResponse;
+import org.opensolutionlab.httpclients.models.responses.MapReadStateResponse;
+import org.opensolutionlab.httpclients.models.responses.MapReadStreamResponse;
+import org.opensolutionlab.httpclients.models.responses.MapRemoveResponse;
+import org.opensolutionlab.httpclients.models.responses.MapStatsResponse;
 import org.opensolutionlab.httpclients.models.responses.PresenceResponse;
 import org.opensolutionlab.httpclients.models.responses.PresenceStatsResponse;
 import org.opensolutionlab.httpclients.models.responses.PublishResponse;
+import org.opensolutionlab.httpclients.models.responses.RPCResponse;
 import org.opensolutionlab.httpclients.models.responses.ResponseModel;
 import org.opensolutionlab.httpclients.models.responses.SendPushNotificationResponse;
 import org.opensolutionlab.httpclients.models.responses.UserTopicListResponse;
+import org.opensolutionlab.httpclients.models.responses.results.batch.RPCResult;
 import org.opensolutionlab.httpclients.models.responses.results.history.HistoryResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapPublishResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStateResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStreamResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapRemoveResult;
+import org.opensolutionlab.httpclients.models.responses.results.map.MapStatsResult;
 import org.opensolutionlab.httpclients.models.responses.results.presence.PresenceResult;
 import org.opensolutionlab.httpclients.models.responses.results.presence.PresenceStatsResult;
 import org.opensolutionlab.httpclients.models.responses.results.publication.BroadcastResult;
@@ -112,15 +136,22 @@ import java.util.List;
 
 public class CentrifugoClient
         implements BatchNotificationCommand, ConnectionManagementCommand, HistoryCommand, PushNotificationCommand,
-        PresenceCommand, PublicationCommand, TokenCommand, StatisticsCommand, UserBlockCommand, UserStatusCommand
+        PresenceCommand, PublicationCommand, TokenCommand, StatisticsCommand, UserBlockCommand, UserStatusCommand,
+        RpcCommand, MapCommand, SharedPollCommand
 {
     private final ObjectMapper mapper;
     private final CentrifugoConfigurations configuration;
 
     public CentrifugoClient(final CentrifugoConfigurations configuration) {
         this.configuration = configuration;
-        this.mapper = new ObjectMapper();
+        this.mapper = createObjectMapper();
+    }
+
+    static ObjectMapper createObjectMapper() {
+        final ObjectMapper mapper = new ObjectMapper();
         mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        return mapper;
     }
 
     /**
@@ -606,6 +637,125 @@ public class CentrifugoClient
     public BatchResponse batch(final BatchRequest request) {
         final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.BATCH);
         return (BatchResponse) sendToCentrifugo(httpPost, BatchResponse.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RPCResult rpc(final RPCRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.RPC);
+        final RPCResponse response = (RPCResponse) sendToCentrifugo(httpPost, RPCResponse.class);
+        return response.getResult();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RPCResult rpc(final String method, final Object params) {
+        return rpc(RPCRequest.builder().method(method).params(params).build());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MapPublishResult mapPublish(final MapPublishRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.MAP_PUBLISH);
+        final MapPublishResponse response = (MapPublishResponse) sendToCentrifugo(
+                httpPost,
+                MapPublishResponse.class
+        );
+        return response.getResult();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MapPublishResult mapPublish(final String channel, final String key, final Object data) {
+        return mapPublish(MapPublishRequest.builder().channel(channel).key(key).data(data).build());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MapRemoveResult mapRemove(final MapRemoveRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.MAP_REMOVE);
+        final MapRemoveResponse response = (MapRemoveResponse) sendToCentrifugo(httpPost, MapRemoveResponse.class);
+        return response.getResult();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MapReadStateResult mapReadState(final MapReadStateRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.MAP_READ_STATE);
+        final MapReadStateResponse response = (MapReadStateResponse) sendToCentrifugo(
+                httpPost,
+                MapReadStateResponse.class
+        );
+        return response.getResult();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MapReadStreamResult mapReadStream(final MapReadStreamRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.MAP_READ_STREAM);
+        final MapReadStreamResponse response = (MapReadStreamResponse) sendToCentrifugo(
+                httpPost,
+                MapReadStreamResponse.class
+        );
+        return response.getResult();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MapStatsResult mapStats(final MapStatsRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.MAP_STATS);
+        final MapStatsResponse response = (MapStatsResponse) sendToCentrifugo(httpPost, MapStatsResponse.class);
+        return response.getResult();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public MapStatsResult mapStats(final String channel) {
+        return mapStats(MapStatsRequest.builder().channel(channel).build());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void mapClear(final MapClearRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.MAP_CLEAR);
+        sendToCentrifugo(httpPost, EmptyResponse.class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void mapClear(final String channel) {
+        mapClear(MapClearRequest.builder().channel(channel).build());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void sharedPollPublish(final SharedPollPublishRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.SHARED_POLL_PUBLISH);
+        sendToCentrifugo(httpPost, EmptyResponse.class);
     }
 
     private HttpPost getHttpPost(final RequestModel request, final String url) {

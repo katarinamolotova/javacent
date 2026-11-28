@@ -17,6 +17,7 @@
 package org.opensolutionlab.httpclients.models.requests.stats;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.opensolutionlab.httpclients.models.requests.FilterNode;
 import org.opensolutionlab.httpclients.models.requests.RequestModel;
 
 import java.util.Objects;
@@ -37,6 +38,12 @@ public class ConnectionsRequest implements RequestModel {
      */
     @JsonProperty("expression")
     private String expression;
+
+    /**
+     * Filter by connection labels
+     */
+    @JsonProperty("label_filter")
+    private FilterNode labelFilter;
 
     public ConnectionsRequest(String user, String expression) {
         this.user = user;
@@ -60,12 +67,13 @@ public class ConnectionsRequest implements RequestModel {
         }
         ConnectionsRequest connectionsRequest = (ConnectionsRequest) o;
         return Objects.equals(this.user, connectionsRequest.user) &&
-               Objects.equals(this.expression, connectionsRequest.expression);
+               Objects.equals(this.expression, connectionsRequest.expression) &&
+               Objects.equals(this.labelFilter, connectionsRequest.labelFilter);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(user, expression);
+        return Objects.hash(user, expression, labelFilter);
     }
 
     @Override
@@ -75,6 +83,7 @@ public class ConnectionsRequest implements RequestModel {
 
         sb.append("    user: ").append(toIndentedString(user)).append("\n");
         sb.append("    expression: ").append(toIndentedString(expression)).append("\n");
+        sb.append("    labelFilter: ").append(toIndentedString(labelFilter)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -94,6 +103,10 @@ public class ConnectionsRequest implements RequestModel {
         return this.expression;
     }
 
+    public FilterNode getLabelFilter() {
+        return this.labelFilter;
+    }
+
     @JsonProperty("user")
     public void setUser(String user) {
         this.user = user;
@@ -104,9 +117,15 @@ public class ConnectionsRequest implements RequestModel {
         this.expression = expression;
     }
 
+    @JsonProperty("label_filter")
+    public void setLabelFilter(FilterNode labelFilter) {
+        this.labelFilter = labelFilter;
+    }
+
     public static class ConnectionsRequestBuilder {
         private String user;
         private String expression;
+        private FilterNode labelFilter;
 
         ConnectionsRequestBuilder() {
         }
@@ -123,8 +142,16 @@ public class ConnectionsRequest implements RequestModel {
             return this;
         }
 
+        @JsonProperty("label_filter")
+        public ConnectionsRequestBuilder labelFilter(FilterNode labelFilter) {
+            this.labelFilter = labelFilter;
+            return this;
+        }
+
         public ConnectionsRequest build() {
-            return new ConnectionsRequest(this.user, this.expression);
+            ConnectionsRequest connectionsRequest = new ConnectionsRequest(this.user, this.expression);
+            connectionsRequest.setLabelFilter(this.labelFilter);
+            return connectionsRequest;
         }
 
         public String toString() {
@@ -132,6 +159,8 @@ public class ConnectionsRequest implements RequestModel {
                    this.user +
                    ", expression=" +
                    this.expression +
+                   ", labelFilter=" +
+                   this.labelFilter +
                    ")";
         }
     }
