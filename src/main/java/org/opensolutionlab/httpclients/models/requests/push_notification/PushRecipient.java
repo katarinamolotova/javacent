@@ -75,6 +75,12 @@ public class PushRecipient {
     @JsonProperty("apns_tokens")
     private List<String> apnsTokens;
 
+    /**
+     * Send to a list of Web Push native tokens
+     */
+    @JsonProperty("webpush_tokens")
+    private List<String> webpushTokens;
+
     public PushRecipient(
             DeviceFilter filter,
             List<String> fcmTokens,
@@ -132,6 +138,16 @@ public class PushRecipient {
         return this;
     }
 
+    public PushRecipient addWebpushTokensItem(String webpushTokensItem) {
+
+        if (this.webpushTokens == null) {
+            this.webpushTokens = new ArrayList<String>();
+        }
+
+        this.webpushTokens.add(webpushTokensItem);
+        return this;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -148,12 +164,14 @@ public class PushRecipient {
                Objects.equals(this.hmsTokens, pushRecipient.hmsTokens) &&
                Objects.equals(this.hmsTopic, pushRecipient.hmsTopic) &&
                Objects.equals(this.hmsCondition, pushRecipient.hmsCondition) &&
-               Objects.equals(this.apnsTokens, pushRecipient.apnsTokens);
+               Objects.equals(this.apnsTokens, pushRecipient.apnsTokens) &&
+               Objects.equals(this.webpushTokens, pushRecipient.webpushTokens);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(filter, fcmTokens, fcmTopic, fcmCondition, hmsTokens, hmsTopic, hmsCondition, apnsTokens);
+        return Objects.hash(filter, fcmTokens, fcmTopic, fcmCondition, hmsTokens, hmsTopic, hmsCondition, apnsTokens,
+                webpushTokens);
     }
 
     @Override
@@ -169,6 +187,7 @@ public class PushRecipient {
         sb.append("    hmsTopic: ").append(toIndentedString(hmsTopic)).append("\n");
         sb.append("    hmsCondition: ").append(toIndentedString(hmsCondition)).append("\n");
         sb.append("    apnsTokens: ").append(toIndentedString(apnsTokens)).append("\n");
+        sb.append("    webpushTokens: ").append(toIndentedString(webpushTokens)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -212,6 +231,10 @@ public class PushRecipient {
         return this.apnsTokens;
     }
 
+    public List<String> getWebpushTokens() {
+        return this.webpushTokens;
+    }
+
     @JsonProperty("filter")
     public void setFilter(DeviceFilter filter) {
         this.filter = filter;
@@ -252,6 +275,11 @@ public class PushRecipient {
         this.apnsTokens = apnsTokens;
     }
 
+    @JsonProperty("webpush_tokens")
+    public void setWebpushTokens(List<String> webpushTokens) {
+        this.webpushTokens = webpushTokens;
+    }
+
     public static class PushRecipientBuilder {
         private DeviceFilter filter;
         private List<String> fcmTokens;
@@ -261,6 +289,7 @@ public class PushRecipient {
         private String hmsTopic;
         private String hmsCondition;
         private List<String> apnsTokens;
+        private List<String> webpushTokens;
 
         PushRecipientBuilder() {
         }
@@ -313,8 +342,14 @@ public class PushRecipient {
             return this;
         }
 
+        @JsonProperty("webpush_tokens")
+        public PushRecipientBuilder webpushTokens(List<String> webpushTokens) {
+            this.webpushTokens = webpushTokens;
+            return this;
+        }
+
         public PushRecipient build() {
-            return new PushRecipient(
+            PushRecipient recipient = new PushRecipient(
                     this.filter,
                     this.fcmTokens,
                     this.fcmTopic,
@@ -324,6 +359,8 @@ public class PushRecipient {
                     this.hmsCondition,
                     this.apnsTokens
             );
+            recipient.setWebpushTokens(this.webpushTokens);
+            return recipient;
         }
 
         public String toString() {
@@ -343,6 +380,8 @@ public class PushRecipient {
                    this.hmsCondition +
                    ", apnsTokens=" +
                    this.apnsTokens +
+                   ", webpushTokens=" +
+                   this.webpushTokens +
                    ")";
         }
     }

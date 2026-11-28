@@ -11,11 +11,18 @@ import org.opensolutionlab.httpclients.models.requests.connection_management.Uns
 import org.opensolutionlab.httpclients.models.requests.map.MapPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.BroadcastRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.PublishRequest;
+import org.opensolutionlab.httpclients.models.requests.push_notification.DeviceListRequest;
+import org.opensolutionlab.httpclients.models.requests.push_notification.DeviceTopicUpdateRequest;
+import org.opensolutionlab.httpclients.models.requests.push_notification.PushNotification;
+import org.opensolutionlab.httpclients.models.requests.push_notification.PushRecipient;
+import org.opensolutionlab.httpclients.models.requests.push_notification.WebPushPushNotification;
 import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ConnectionsRequest;
+import org.opensolutionlab.httpclients.models.responses.Error;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapEntry;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStateResult;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapStatsResult;
+import org.opensolutionlab.httpclients.models.responses.results.push_notification.Device;
 import org.opensolutionlab.httpclients.models.responses.results.stats.connections.ConnectionInfo;
 
 import java.util.Arrays;
@@ -23,6 +30,7 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModelSerializationTest {
 
@@ -175,5 +183,57 @@ class ModelSerializationTest {
         assertEquals("k", json.get("key").asText());
         assertEquals(Long.MAX_VALUE, json.get("version").asLong());
         assertEquals("e", json.get("epoch").asText());
+    }
+
+    @Test
+    void pushDeviceAndErrorFieldsSerialize() throws Exception {
+        final WebPushPushNotification webpush = WebPushPushNotification.builder()
+                .headers(Collections.singletonMap("Urgency", "high"))
+                .payload(Collections.singletonMap("title", "Hi"))
+                .build();
+
+        final PushNotification notification = PushNotification.builder()
+                .webpush(webpush)
+                .build();
+
+        final JsonNode json = mapper.readTree(mapper.writeValueAsString(notification));
+        assertEquals("high", json.at("/webpush/headers/Urgency").asText());
+        assertEquals("Hi", json.at("/webpush/payload/title").asText());
+
+        final PushRecipient recipient = PushRecipient.builder()
+                .webpushTokens(Collections.singletonList("token"))
+                .build();
+        final JsonNode recipientJson = mapper.readTree(mapper.writeValueAsString(recipient));
+        assertEquals("token", recipientJson.at("/webpush_tokens/0").asText());
+
+        final Error error = mapper.readValue(
+                "{\"code\":111,\"message\":\"too many requests\",\"temporary\":true}",
+                Error.class
+        );
+        assertEquals(Boolean.TRUE, error.getTemporary());
+
+        final Error serializedError = new Error(111L, "too many requests", true);
+        final JsonNode errorJson = mapper.readTree(mapper.writeValueAsString(serializedError));
+        assertTrue(errorJson.get("temporary").asBoolean());
+
+        final Device device = new Device();
+        device.setWebpushKeys("{\"p256dh\":\"key\"}");
+        final JsonNode deviceJson = mapper.readTree(mapper.writeValueAsString(device));
+        assertEquals("{\"p256dh\":\"key\"}", deviceJson.get("webpush_keys").asText());
+
+        final DeviceListRequest listRequest = DeviceListRequest.builder()
+                .includeWebpushKeys(true)
+                .build();
+        final JsonNode listJson = mapper.readTree(mapper.writeValueAsString(listRequest));
+        assertTrue(listJson.get("include_webpush_keys").asBoolean());
+
+        final DeviceTopicUpdateRequest topicUpdate = DeviceTopicUpdateRequest.builder()
+                .deviceId("d1")
+                .op("add")
+                .topics(Collections.singletonList("t1"))
+                .user("u1")
+                .build();
+        final JsonNode topicJson = mapper.readTree(mapper.writeValueAsString(topicUpdate));
+        assertEquals("u1", topicJson.get("user").asText());
     }
 }

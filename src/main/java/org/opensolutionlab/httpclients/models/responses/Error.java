@@ -35,9 +35,21 @@ public class Error {
   @JsonProperty("message")
   private String message;
 
+  /**
+   * Flag indicating whether the error is temporary
+   */
+  @JsonProperty("temporary")
+  private Boolean temporary;
+
   public Error(Long code, String message) {
     this.code = code;
     this.message = message;
+  }
+
+  public Error(Long code, String message, Boolean temporary) {
+    this.code = code;
+    this.message = message;
+    this.temporary = temporary;
   }
 
   public Error() {
@@ -51,6 +63,10 @@ public class Error {
     return this.message;
   }
 
+  public Boolean getTemporary() {
+    return this.temporary;
+  }
+
   @JsonProperty("code")
   public void setCode(Long code) {
     this.code = code;
@@ -59,6 +75,11 @@ public class Error {
   @JsonProperty("message")
   public void setMessage(String message) {
     this.message = message;
+  }
+
+  @JsonProperty("temporary")
+  public void setTemporary(Boolean temporary) {
+    this.temporary = temporary;
   }
 }
 

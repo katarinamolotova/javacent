@@ -51,6 +51,12 @@ public class DeviceListRequest implements RequestModel {
     private Boolean includeTopics;
 
     /**
+     * Flag indicating whether to include Web Push keys for each device
+     */
+    @JsonProperty("include_webpush_keys")
+    private Boolean includeWebpushKeys;
+
+    /**
      * Cursor for pagination (last device id in previous batch, empty for first page)
      */
     @JsonProperty("cursor")
@@ -98,13 +104,14 @@ public class DeviceListRequest implements RequestModel {
                Objects.equals(this.includeTotalCount, deviceListRequest.includeTotalCount) &&
                Objects.equals(this.includeMeta, deviceListRequest.includeMeta) &&
                Objects.equals(this.includeTopics, deviceListRequest.includeTopics) &&
+               Objects.equals(this.includeWebpushKeys, deviceListRequest.includeWebpushKeys) &&
                Objects.equals(this.cursor, deviceListRequest.cursor) &&
                Objects.equals(this.limit, deviceListRequest.limit);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(filter, includeTotalCount, includeMeta, includeTopics, cursor, limit);
+        return Objects.hash(filter, includeTotalCount, includeMeta, includeTopics, includeWebpushKeys, cursor, limit);
     }
 
     @Override
@@ -116,6 +123,7 @@ public class DeviceListRequest implements RequestModel {
         sb.append("    includeTotalCount: ").append(toIndentedString(includeTotalCount)).append("\n");
         sb.append("    includeMeta: ").append(toIndentedString(includeMeta)).append("\n");
         sb.append("    includeTopics: ").append(toIndentedString(includeTopics)).append("\n");
+        sb.append("    includeWebpushKeys: ").append(toIndentedString(includeWebpushKeys)).append("\n");
         sb.append("    cursor: ").append(toIndentedString(cursor)).append("\n");
         sb.append("    limit: ").append(toIndentedString(limit)).append("\n");
         sb.append("}");
@@ -143,6 +151,10 @@ public class DeviceListRequest implements RequestModel {
 
     public Boolean getIncludeTopics() {
         return this.includeTopics;
+    }
+
+    public Boolean getIncludeWebpushKeys() {
+        return this.includeWebpushKeys;
     }
 
     public String getCursor() {
@@ -173,6 +185,11 @@ public class DeviceListRequest implements RequestModel {
         this.includeTopics = includeTopics;
     }
 
+    @JsonProperty("include_webpush_keys")
+    public void setIncludeWebpushKeys(Boolean includeWebpushKeys) {
+        this.includeWebpushKeys = includeWebpushKeys;
+    }
+
     @JsonProperty("cursor")
     public void setCursor(String cursor) {
         this.cursor = cursor;
@@ -188,6 +205,7 @@ public class DeviceListRequest implements RequestModel {
         private Boolean includeTotalCount;
         private Boolean includeMeta;
         private Boolean includeTopics;
+        private Boolean includeWebpushKeys;
         private String cursor;
         private Integer limit;
 
@@ -218,6 +236,12 @@ public class DeviceListRequest implements RequestModel {
             return this;
         }
 
+        @JsonProperty("include_webpush_keys")
+        public DeviceListRequestBuilder includeWebpushKeys(Boolean includeWebpushKeys) {
+            this.includeWebpushKeys = includeWebpushKeys;
+            return this;
+        }
+
         @JsonProperty("cursor")
         public DeviceListRequestBuilder cursor(String cursor) {
             this.cursor = cursor;
@@ -231,7 +255,7 @@ public class DeviceListRequest implements RequestModel {
         }
 
         public DeviceListRequest build() {
-            return new DeviceListRequest(
+            DeviceListRequest request = new DeviceListRequest(
                     this.filter,
                     this.includeTotalCount,
                     this.includeMeta,
@@ -239,6 +263,8 @@ public class DeviceListRequest implements RequestModel {
                     this.cursor,
                     this.limit
             );
+            request.setIncludeWebpushKeys(this.includeWebpushKeys);
+            return request;
         }
 
         public String toString() {
@@ -250,6 +276,8 @@ public class DeviceListRequest implements RequestModel {
                    this.includeMeta +
                    ", includeTopics=" +
                    this.includeTopics +
+                   ", includeWebpushKeys=" +
+                   this.includeWebpushKeys +
                    ", cursor=" +
                    this.cursor +
                    ", limit=" +

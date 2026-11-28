@@ -44,6 +44,12 @@ public class PushNotification {
     private ApnsPushNotification apns;
 
     /**
+     * Notification for Web Push
+     */
+    @JsonProperty("webpush")
+    private WebPushPushNotification webpush;
+
+    /**
      * Unix timestamp when Centrifugo stops attempting to send this notification
      */
     @JsonProperty("expire_at")
@@ -80,12 +86,13 @@ public class PushNotification {
         return Objects.equals(this.fcm, pushNotification.fcm) &&
                Objects.equals(this.hms, pushNotification.hms) &&
                Objects.equals(this.apns, pushNotification.apns) &&
+               Objects.equals(this.webpush, pushNotification.webpush) &&
                Objects.equals(this.expireAt, pushNotification.expireAt);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(fcm, hms, apns, expireAt);
+        return Objects.hash(fcm, hms, apns, webpush, expireAt);
     }
 
     @Override
@@ -96,6 +103,7 @@ public class PushNotification {
         sb.append("    fcm: ").append(toIndentedString(fcm)).append("\n");
         sb.append("    hms: ").append(toIndentedString(hms)).append("\n");
         sb.append("    apns: ").append(toIndentedString(apns)).append("\n");
+        sb.append("    webpush: ").append(toIndentedString(webpush)).append("\n");
         sb.append("    expireAt: ").append(toIndentedString(expireAt)).append("\n");
         sb.append("}");
         return sb.toString();
@@ -120,6 +128,10 @@ public class PushNotification {
         return this.apns;
     }
 
+    public WebPushPushNotification getWebpush() {
+        return this.webpush;
+    }
+
     public Integer getExpireAt() {
         return this.expireAt;
     }
@@ -139,6 +151,11 @@ public class PushNotification {
         this.apns = apns;
     }
 
+    @JsonProperty("webpush")
+    public void setWebpush(WebPushPushNotification webpush) {
+        this.webpush = webpush;
+    }
+
     @JsonProperty("expire_at")
     public void setExpireAt(Integer expireAt) {
         this.expireAt = expireAt;
@@ -148,6 +165,7 @@ public class PushNotification {
         private FcmPushNotification fcm;
         private HmsPushNotification hms;
         private ApnsPushNotification apns;
+        private WebPushPushNotification webpush;
         private Integer expireAt;
 
         PushNotificationBuilder() {
@@ -171,6 +189,12 @@ public class PushNotification {
             return this;
         }
 
+        @JsonProperty("webpush")
+        public PushNotificationBuilder webpush(WebPushPushNotification webpush) {
+            this.webpush = webpush;
+            return this;
+        }
+
         @JsonProperty("expire_at")
         public PushNotificationBuilder expireAt(Integer expireAt) {
             this.expireAt = expireAt;
@@ -178,7 +202,9 @@ public class PushNotification {
         }
 
         public PushNotification build() {
-            return new PushNotification(this.fcm, this.hms, this.apns, this.expireAt);
+            PushNotification notification = new PushNotification(this.fcm, this.hms, this.apns, this.expireAt);
+            notification.setWebpush(this.webpush);
+            return notification;
         }
 
         public String toString() {
@@ -188,6 +214,8 @@ public class PushNotification {
                    this.hms +
                    ", apns=" +
                    this.apns +
+                   ", webpush=" +
+                   this.webpush +
                    ", expireAt=" +
                    this.expireAt +
                    ")";
