@@ -1,13 +1,13 @@
 # javacent library
 
-Java SDK to communicate with Centrifugo v5 HTTP API. Java >= 8 supported.
+Java SDK to communicate with Centrifugo v6 HTTP API. Java >= 8 supported.
 
 To add to your maven project:
 ```
 <dependency>
     <groupId>org.opensolutionlab.httpclients</groupId>
     <artifactId>javacent</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
 </dependency>
 ```
 
@@ -52,9 +52,38 @@ public class DemoApplication {
                 .apiKey("centrifugo")
                 .build();
         CentrifugoClient client = new CentrifugoClient(configurations);
-        client.publish("Hello World!", "channel");
+        client.publish("channel", "Hello World!");
     }
 
+}
+```
+
+## Centrifugo v6 methods
+
+Version `2.1.0` of the library targets Centrifugo v6. On top of the methods available
+in previous versions, the client exposes the following Centrifugo v6 API methods:
+
+* `rpc` - call an arbitrary server-side method: `client.rpc("ping", Collections.emptyMap())`
+* `mapPublish` - publish an entry into a map channel
+* `mapRemove` - remove an entry from a map channel
+* `mapReadState` - read the current state of a map channel
+* `mapReadStream` - read the stream of a map channel
+* `mapStats` - get statistics for a map channel
+* `mapClear` - clear a map channel
+* `sharedPollPublish` - publish an update for a shared poll
+
+For example:
+
+```java
+import java.util.Collections;
+import org.opensolutionlab.httpclients.clients.CentrifugoClient;
+
+public class DemoApplication {
+
+    public static void main(String[] args) {
+        CentrifugoClient client = new CentrifugoClient();
+        client.rpc("ping", Collections.emptyMap());
+    }
 }
 ```
 
@@ -128,6 +157,15 @@ try {
 
 So this all adds some complexity, but that's the trade-off for the performance and efficiency of these two methods. 
 You can always write some convenient wrappers around javacent library to handle errors in a way that suits your application.
+
+## Testing
+
+Integration tests start the Centrifugo server in a Docker container. The image version
+defaults to `v6.10.3` and can be overridden with `-Dcentrifugo.version=vX.Y.Z`, for example:
+
+```
+mvn test -Dcentrifugo.version=v6.10.3
+```
 
 ## License
 
