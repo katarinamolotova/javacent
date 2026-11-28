@@ -17,6 +17,7 @@
 package org.opensolutionlab.httpclients.clients;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
@@ -119,8 +120,14 @@ public class CentrifugoClient
 
     public CentrifugoClient(final CentrifugoConfigurations configuration) {
         this.configuration = configuration;
-        this.mapper = new ObjectMapper();
+        this.mapper = createObjectMapper();
+    }
+
+    static ObjectMapper createObjectMapper() {
+        final ObjectMapper mapper = new ObjectMapper();
         mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        return mapper;
     }
 
     /**
