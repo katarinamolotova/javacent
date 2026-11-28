@@ -32,6 +32,7 @@ import org.opensolutionlab.httpclients.clients.interfaces.PresenceCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PublicationCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.PushNotificationCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.RpcCommand;
+import org.opensolutionlab.httpclients.clients.interfaces.SharedPollCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.StatisticsCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.TokenCommand;
 import org.opensolutionlab.httpclients.clients.interfaces.UserBlockCommand;
@@ -72,6 +73,7 @@ import org.opensolutionlab.httpclients.models.requests.push_notification.SendPus
 import org.opensolutionlab.httpclients.models.requests.push_notification.UpdatePushStatusRequest;
 import org.opensolutionlab.httpclients.models.requests.push_notification.UserTopicListRequest;
 import org.opensolutionlab.httpclients.models.requests.push_notification.UserTopicUpdateRequest;
+import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ChannelsRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ConnectionsRequest;
 import org.opensolutionlab.httpclients.models.requests.token.InvalidateUserTokensRequest;
@@ -134,7 +136,7 @@ import java.util.List;
 public class CentrifugoClient
         implements BatchNotificationCommand, ConnectionManagementCommand, HistoryCommand, PushNotificationCommand,
         PresenceCommand, PublicationCommand, TokenCommand, StatisticsCommand, UserBlockCommand, UserStatusCommand,
-        RpcCommand, MapCommand
+        RpcCommand, MapCommand, SharedPollCommand
 {
     private final ObjectMapper mapper;
     private final CentrifugoConfigurations configuration;
@@ -744,6 +746,15 @@ public class CentrifugoClient
     @Override
     public void mapClear(final String channel) {
         mapClear(MapClearRequest.builder().channel(channel).build());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void sharedPollPublish(final SharedPollPublishRequest request) {
+        final HttpPost httpPost = getHttpPost(request, CentrifugoApiUrl.SHARED_POLL_PUBLISH);
+        sendToCentrifugo(httpPost, EmptyResponse.class);
     }
 
     private HttpPost getHttpPost(final Object request, final String url) {

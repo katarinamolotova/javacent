@@ -11,6 +11,7 @@ import org.opensolutionlab.httpclients.models.requests.connection_management.Uns
 import org.opensolutionlab.httpclients.models.requests.map.MapPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.BroadcastRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.PublishRequest;
+import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ConnectionsRequest;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapEntry;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStateResult;
@@ -157,5 +158,22 @@ class ModelSerializationTest {
 
         final MapStatsResult stats = mapper.readValue("{\"num_keys\":1}", MapStatsResult.class);
         assertEquals(1, stats.getNumKeys().intValue());
+    }
+
+    @Test
+    void sharedPollPublishRequestSerializes() throws Exception {
+        final SharedPollPublishRequest request = SharedPollPublishRequest.builder()
+                .channel("poll:c")
+                .key("k")
+                .data(Collections.singletonMap("v", 1))
+                .version(Long.MAX_VALUE)
+                .epoch("e")
+                .build();
+
+        final JsonNode json = mapper.readTree(mapper.writeValueAsString(request));
+        assertEquals("poll:c", json.get("channel").asText());
+        assertEquals("k", json.get("key").asText());
+        assertEquals(Long.MAX_VALUE, json.get("version").asLong());
+        assertEquals("e", json.get("epoch").asText());
     }
 }

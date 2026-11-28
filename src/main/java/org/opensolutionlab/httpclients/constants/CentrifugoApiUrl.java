@@ -56,4 +56,5 @@ public class CentrifugoApiUrl {
     public final static String MAP_READ_STREAM = "/map_read_stream";
     public final static String MAP_STATS = "/map_stats";
     public final static String MAP_CLEAR = "/map_clear";
+    public final static String SHARED_POLL_PUBLISH = "/shared_poll_publish";
 }

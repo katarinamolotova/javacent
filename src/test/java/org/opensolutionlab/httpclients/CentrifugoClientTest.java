@@ -14,6 +14,7 @@ import org.opensolutionlab.httpclients.models.requests.map.MapReadStateRequest;
 import org.opensolutionlab.httpclients.models.requests.map.MapReadStreamRequest;
 import org.opensolutionlab.httpclients.models.requests.map.MapRemoveRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.PublishRequest;
+import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.responses.BatchResponse;
 import org.opensolutionlab.httpclients.models.responses.results.history.HistoryResult;
 import org.opensolutionlab.httpclients.models.responses.results.history.Publication;
@@ -240,5 +241,16 @@ public class CentrifugoClientTest {
         Assertions.assertTrue(numKeys == null || numKeys == 0);
 
         client.mapClear(MapClearRequest.builder().channel(channel).build());
+    }
+
+    @Test
+    public void sharedPollPublishSuccessTest() {
+        final String channel = "poll:test-" + System.nanoTime();
+        client.sharedPollPublish(SharedPollPublishRequest.builder()
+                .channel(channel)
+                .key("k1")
+                .data(Collections.singletonMap("v", 1))
+                .version(1L)
+                .build());
     }
 }
