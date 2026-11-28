@@ -24,6 +24,12 @@ import org.opensolutionlab.httpclients.models.requests.connection_management.Sub
 import org.opensolutionlab.httpclients.models.requests.connection_management.UnsubscribeRequest;
 import org.opensolutionlab.httpclients.models.requests.history.HistoryRemoveRequest;
 import org.opensolutionlab.httpclients.models.requests.history.HistoryRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapClearRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapPublishRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapReadStateRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapReadStreamRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapRemoveRequest;
+import org.opensolutionlab.httpclients.models.requests.map.MapStatsRequest;
 import org.opensolutionlab.httpclients.models.requests.presence.PresenceRequest;
 import org.opensolutionlab.httpclients.models.requests.presence.PresenceStatsRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.BroadcastRequest;
@@ -39,6 +45,7 @@ import org.opensolutionlab.httpclients.models.requests.push_notification.SendPus
 import org.opensolutionlab.httpclients.models.requests.push_notification.UpdatePushStatusRequest;
 import org.opensolutionlab.httpclients.models.requests.push_notification.UserTopicListRequest;
 import org.opensolutionlab.httpclients.models.requests.push_notification.UserTopicUpdateRequest;
+import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ChannelsRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ConnectionsRequest;
 import org.opensolutionlab.httpclients.models.requests.token.InvalidateUserTokensRequest;
@@ -248,6 +255,48 @@ public class Command {
     @JsonProperty("cancel_push")
     private CancelPushRequest cancelPush;
 
+    /**
+     * Map publish request
+     */
+    @JsonProperty("map_publish")
+    private MapPublishRequest mapPublish;
+
+    /**
+     * Map remove request
+     */
+    @JsonProperty("map_remove")
+    private MapRemoveRequest mapRemove;
+
+    /**
+     * Map read state request
+     */
+    @JsonProperty("map_read_state")
+    private MapReadStateRequest mapReadState;
+
+    /**
+     * Map read stream request
+     */
+    @JsonProperty("map_read_stream")
+    private MapReadStreamRequest mapReadStream;
+
+    /**
+     * Map stats request
+     */
+    @JsonProperty("map_stats")
+    private MapStatsRequest mapStats;
+
+    /**
+     * Map clear request
+     */
+    @JsonProperty("map_clear")
+    private MapClearRequest mapClear;
+
+    /**
+     * Shared poll publish request
+     */
+    @JsonProperty("shared_poll_publish")
+    private SharedPollPublishRequest sharedPollPublish;
+
     public Command(
             PublishRequest publish,
             BroadcastRequest broadcast,
@@ -363,7 +412,14 @@ public class Command {
                Objects.equals(this.userTopicUpdate, command.userTopicUpdate) &&
                Objects.equals(this.sendPushNotification, command.sendPushNotification) &&
                Objects.equals(this.updatePushStatus, command.updatePushStatus) &&
-               Objects.equals(this.cancelPush, command.cancelPush);
+               Objects.equals(this.cancelPush, command.cancelPush) &&
+               Objects.equals(this.mapPublish, command.mapPublish) &&
+               Objects.equals(this.mapRemove, command.mapRemove) &&
+               Objects.equals(this.mapReadState, command.mapReadState) &&
+               Objects.equals(this.mapReadStream, command.mapReadStream) &&
+               Objects.equals(this.mapStats, command.mapStats) &&
+               Objects.equals(this.mapClear, command.mapClear) &&
+               Objects.equals(this.sharedPollPublish, command.sharedPollPublish);
     }
 
     @Override
@@ -400,7 +456,14 @@ public class Command {
                 userTopicUpdate,
                 sendPushNotification,
                 updatePushStatus,
-                cancelPush
+                cancelPush,
+                mapPublish,
+                mapRemove,
+                mapReadState,
+                mapReadStream,
+                mapStats,
+                mapClear,
+                sharedPollPublish
         );
     }
 
@@ -441,6 +504,13 @@ public class Command {
         sb.append("    sendPushNotification: ").append(toIndentedString(sendPushNotification)).append("\n");
         sb.append("    updatePushStatus: ").append(toIndentedString(updatePushStatus)).append("\n");
         sb.append("    cancelPush: ").append(toIndentedString(cancelPush)).append("\n");
+        sb.append("    mapPublish: ").append(toIndentedString(mapPublish)).append("\n");
+        sb.append("    mapRemove: ").append(toIndentedString(mapRemove)).append("\n");
+        sb.append("    mapReadState: ").append(toIndentedString(mapReadState)).append("\n");
+        sb.append("    mapReadStream: ").append(toIndentedString(mapReadStream)).append("\n");
+        sb.append("    mapStats: ").append(toIndentedString(mapStats)).append("\n");
+        sb.append("    mapClear: ").append(toIndentedString(mapClear)).append("\n");
+        sb.append("    sharedPollPublish: ").append(toIndentedString(sharedPollPublish)).append("\n");
         sb.append("}");
         return sb.toString();
     }
@@ -578,6 +648,34 @@ public class Command {
 
     public CancelPushRequest getCancelPush() {
         return this.cancelPush;
+    }
+
+    public MapPublishRequest getMapPublish() {
+        return this.mapPublish;
+    }
+
+    public MapRemoveRequest getMapRemove() {
+        return this.mapRemove;
+    }
+
+    public MapReadStateRequest getMapReadState() {
+        return this.mapReadState;
+    }
+
+    public MapReadStreamRequest getMapReadStream() {
+        return this.mapReadStream;
+    }
+
+    public MapStatsRequest getMapStats() {
+        return this.mapStats;
+    }
+
+    public MapClearRequest getMapClear() {
+        return this.mapClear;
+    }
+
+    public SharedPollPublishRequest getSharedPollPublish() {
+        return this.sharedPollPublish;
     }
 
     @JsonProperty("publish")
@@ -740,6 +838,41 @@ public class Command {
         this.cancelPush = cancelPush;
     }
 
+    @JsonProperty("map_publish")
+    public void setMapPublish(MapPublishRequest mapPublish) {
+        this.mapPublish = mapPublish;
+    }
+
+    @JsonProperty("map_remove")
+    public void setMapRemove(MapRemoveRequest mapRemove) {
+        this.mapRemove = mapRemove;
+    }
+
+    @JsonProperty("map_read_state")
+    public void setMapReadState(MapReadStateRequest mapReadState) {
+        this.mapReadState = mapReadState;
+    }
+
+    @JsonProperty("map_read_stream")
+    public void setMapReadStream(MapReadStreamRequest mapReadStream) {
+        this.mapReadStream = mapReadStream;
+    }
+
+    @JsonProperty("map_stats")
+    public void setMapStats(MapStatsRequest mapStats) {
+        this.mapStats = mapStats;
+    }
+
+    @JsonProperty("map_clear")
+    public void setMapClear(MapClearRequest mapClear) {
+        this.mapClear = mapClear;
+    }
+
+    @JsonProperty("shared_poll_publish")
+    public void setSharedPollPublish(SharedPollPublishRequest sharedPollPublish) {
+        this.sharedPollPublish = sharedPollPublish;
+    }
+
     public static class CommandBuilder {
         private PublishRequest publish;
         private BroadcastRequest broadcast;
@@ -773,6 +906,13 @@ public class Command {
         private SendPushNotificationRequest sendPushNotification;
         private UpdatePushStatusRequest updatePushStatus;
         private CancelPushRequest cancelPush;
+        private MapPublishRequest mapPublish;
+        private MapRemoveRequest mapRemove;
+        private MapReadStateRequest mapReadState;
+        private MapReadStreamRequest mapReadStream;
+        private MapStatsRequest mapStats;
+        private MapClearRequest mapClear;
+        private SharedPollPublishRequest sharedPollPublish;
 
         CommandBuilder() {
         }
@@ -969,8 +1109,50 @@ public class Command {
             return this;
         }
 
+        @JsonProperty("map_publish")
+        public CommandBuilder mapPublish(MapPublishRequest mapPublish) {
+            this.mapPublish = mapPublish;
+            return this;
+        }
+
+        @JsonProperty("map_remove")
+        public CommandBuilder mapRemove(MapRemoveRequest mapRemove) {
+            this.mapRemove = mapRemove;
+            return this;
+        }
+
+        @JsonProperty("map_read_state")
+        public CommandBuilder mapReadState(MapReadStateRequest mapReadState) {
+            this.mapReadState = mapReadState;
+            return this;
+        }
+
+        @JsonProperty("map_read_stream")
+        public CommandBuilder mapReadStream(MapReadStreamRequest mapReadStream) {
+            this.mapReadStream = mapReadStream;
+            return this;
+        }
+
+        @JsonProperty("map_stats")
+        public CommandBuilder mapStats(MapStatsRequest mapStats) {
+            this.mapStats = mapStats;
+            return this;
+        }
+
+        @JsonProperty("map_clear")
+        public CommandBuilder mapClear(MapClearRequest mapClear) {
+            this.mapClear = mapClear;
+            return this;
+        }
+
+        @JsonProperty("shared_poll_publish")
+        public CommandBuilder sharedPollPublish(SharedPollPublishRequest sharedPollPublish) {
+            this.sharedPollPublish = sharedPollPublish;
+            return this;
+        }
+
         public Command build() {
-            return new Command(
+            final Command command = new Command(
                     this.publish,
                     this.broadcast,
                     this.subscribe,
@@ -1004,6 +1186,14 @@ public class Command {
                     this.updatePushStatus,
                     this.cancelPush
             );
+            command.setMapPublish(this.mapPublish);
+            command.setMapRemove(this.mapRemove);
+            command.setMapReadState(this.mapReadState);
+            command.setMapReadStream(this.mapReadStream);
+            command.setMapStats(this.mapStats);
+            command.setMapClear(this.mapClear);
+            command.setSharedPollPublish(this.sharedPollPublish);
+            return command;
         }
 
         public String toString() {
@@ -1071,6 +1261,20 @@ public class Command {
                    this.updatePushStatus +
                    ", cancelPush=" +
                    this.cancelPush +
+                   ", mapPublish=" +
+                   this.mapPublish +
+                   ", mapRemove=" +
+                   this.mapRemove +
+                   ", mapReadState=" +
+                   this.mapReadState +
+                   ", mapReadStream=" +
+                   this.mapReadStream +
+                   ", mapStats=" +
+                   this.mapStats +
+                   ", mapClear=" +
+                   this.mapClear +
+                   ", sharedPollPublish=" +
+                   this.sharedPollPublish +
                    ")";
         }
     }

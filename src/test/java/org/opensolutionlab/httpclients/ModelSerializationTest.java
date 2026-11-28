@@ -7,6 +7,7 @@ import org.opensolutionlab.httpclients.models.requests.FilterNode;
 import org.opensolutionlab.httpclients.models.requests.connection_management.DisconnectRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.RefreshRequest;
 import org.opensolutionlab.httpclients.models.requests.connection_management.SubscribeRequest;
+import org.opensolutionlab.httpclients.models.requests.batch.Command;
 import org.opensolutionlab.httpclients.models.requests.connection_management.UnsubscribeRequest;
 import org.opensolutionlab.httpclients.models.requests.map.MapPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.publication.BroadcastRequest;
@@ -19,6 +20,7 @@ import org.opensolutionlab.httpclients.models.requests.push_notification.WebPush
 import org.opensolutionlab.httpclients.models.requests.shared_poll.SharedPollPublishRequest;
 import org.opensolutionlab.httpclients.models.requests.stats.ConnectionsRequest;
 import org.opensolutionlab.httpclients.models.responses.Error;
+import org.opensolutionlab.httpclients.models.responses.results.batch.Reply;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapEntry;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapReadStateResult;
 import org.opensolutionlab.httpclients.models.responses.results.map.MapStatsResult;
@@ -30,6 +32,7 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModelSerializationTest {
@@ -235,5 +238,25 @@ class ModelSerializationTest {
                 .build();
         final JsonNode topicJson = mapper.readTree(mapper.writeValueAsString(topicUpdate));
         assertEquals("u1", topicJson.get("user").asText());
+    }
+
+    @Test
+    void batchCommandAndReplySupportMapFields() throws Exception {
+        final Command command = Command.builder()
+                .mapPublish(MapPublishRequest.builder().channel("map:c").key("k").data("v").build())
+                .sharedPollPublish(SharedPollPublishRequest.builder().channel("poll:c").key("k").version(1L).build())
+                .build();
+
+        final JsonNode json = mapper.readTree(mapper.writeValueAsString(command));
+        assertEquals("map:c", json.at("/map_publish/channel").asText());
+        assertEquals("poll:c", json.at("/shared_poll_publish/channel").asText());
+
+        final Reply reply = mapper.readValue(
+                "{\"id\":1,\"map_publish\":{\"offset\":5,\"epoch\":\"e\"},\"shared_poll_publish\":{}}",
+                Reply.class
+        );
+        assertEquals(5L, reply.getMapPublish().getOffset().longValue());
+        assertEquals("e", reply.getMapPublish().getEpoch());
+        assertNotNull(reply.getSharedPollPublish());
     }
 }
