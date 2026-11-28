@@ -52,6 +52,7 @@ public class CentrifugoClientTest {
         final CentrifugoConfigurations configurations = CentrifugoConfigurations
                 .builder()
                 .apiKey("centrifugo")
+                .apiPort(String.valueOf(container.getMappedPort(PORT)))
                 .build();
         client = new CentrifugoClient(configurations);
     }
